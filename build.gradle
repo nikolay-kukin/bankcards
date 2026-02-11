@@ -1,6 +1,6 @@
 plugins {
     id 'java'
-    id 'org.springframework.boot' version '3.3.2'
+    id 'org.springframework.boot' version '3.4.0'
     id 'io.spring.dependency-management' version '1.1.5'
 }
 
@@ -18,18 +18,19 @@ repositories {
 }
 
 ext {
-    springDocVersion = '2.6.0'
+    springDocVersion = '2.8.0'     // ← обновили
     jjwtVersion = '0.11.5'
 }
 
 dependencies {
+
     // Spring Boot starters
     implementation 'org.springframework.boot:spring-boot-starter-web'
     implementation 'org.springframework.boot:spring-boot-starter-validation'
     implementation 'org.springframework.boot:spring-boot-starter-security'
     implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
 
-    // Database driver (PostgreSQL)
+    // Database
     implementation 'org.postgresql:postgresql'
 
     // Liquibase
@@ -40,17 +41,54 @@ dependencies {
     runtimeOnly "io.jsonwebtoken:jjwt-impl:${jjwtVersion}"
     runtimeOnly "io.jsonwebtoken:jjwt-jackson:${jjwtVersion}"
 
-    // OpenAPI / Swagger UI
+    // OpenAPI / Swagger
     implementation "org.springdoc:springdoc-openapi-starter-webmvc-ui:${springDocVersion}"
 
     // Utils
     implementation 'org.apache.commons:commons-lang3'
+
+    // Lombok
+    compileOnly 'org.projectlombok:lombok:1.18.30'
+    annotationProcessor 'org.projectlombok:lombok:1.18.30'
+    testCompileOnly 'org.projectlombok:lombok:1.18.30'
+    testAnnotationProcessor 'org.projectlombok:lombok:1.18.30'
 
     // Tests
     testImplementation 'org.springframework.boot:spring-boot-starter-test'
     testImplementation 'org.springframework.security:spring-security-test'
     testImplementation 'org.mockito:mockito-core'
 }
+
+
+tasks.register('downloadOpenApi') {
+    doLast {
+        // Папка для документации
+        def docsDir = file("$rootDir/docs")
+        if (!docsDir.exists()) docsDir.mkdirs()
+
+        // ---------------------------
+        // 1) Скачиваем JSON OpenAPI
+        // ---------------------------
+        def jsonUrl = new URL('http://localhost:8080/v3/api-docs')
+        def jsonFile = new File(docsDir, "openapi.json")
+        jsonFile.text = jsonUrl.text
+        println "OpenAPI JSON saved: ${jsonFile.absolutePath}"
+        println "Size: ${jsonFile.length()} bytes"
+
+        // --------------------------------------------------------
+        // 2) Скачиваем YAML OpenAPI
+        //    Примечание: YAML формируется исключительно для
+        //    совместимости / старых процессов. Он устаревший
+        //    и в современных проектах не обязателен.
+        // --------------------------------------------------------
+        def yamlUrl = new URL('http://localhost:8080/v3/api-docs/yaml')
+        def yamlFile = new File(docsDir, "openapi.yaml")
+        yamlFile.text = yamlUrl.text
+        println "OpenAPI YAML saved (legacy): ${yamlFile.absolutePath}"
+        println "Size: ${yamlFile.length()} bytes"
+    }
+}
+
 
 tasks.test {
     useJUnitPlatform()

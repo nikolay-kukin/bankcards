@@ -67,27 +67,33 @@ public class SecurityConfig {
 
         http.authorizeHttpRequests(auth -> auth
 
-                // public
+                // Swagger/OpenAPI документация - должна быть доступна без токена
                 .requestMatchers(
-                        "/api/auth/**",
                         "/swagger-ui/**",
                         "/swagger-ui.html",
                         "/v3/api-docs/**"
                 ).permitAll()
 
-                // ADMIN endpoints
+                // Аутентификация - логин и регистрация (если есть)
+                .requestMatchers(
+                        "/api/auth/**"
+                ).permitAll()
+
+                // Только для администраторов
                 .requestMatchers("/api/admin/**").hasRole("ADMIN")
 
-                // USER endpoints
+                // Только для обычных пользователей
                 .requestMatchers("/api/cards/**").hasRole("USER")
 
-                // fallback
+                // Любые другие запросы требуют аутентификации (любая роль)
                 .anyRequest().authenticated()
         );
 
+        // Фильтр должен пропускать публичные эндпоинты
+        // Сама логика пропуска реализована внутри JwtAuthenticationFilter
+        // через проверку isPublicPath()
         http.addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);
 
         return http.build();
     }
 }
-

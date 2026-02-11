@@ -1,26 +1,36 @@
 package com.example.bankcards.controller;
 
+import com.example.bankcards.dto.ErrorResponseDto;
 import com.example.bankcards.dto.PageResponseDto;
 import com.example.bankcards.dto.UserCreateRequestDto;
 import com.example.bankcards.dto.UserResponseDto;
 import com.example.bankcards.service.UserService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.Parameters;
+import io.swagger.v3.oas.annotations.enums.ParameterIn;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/admin/users")
 @PreAuthorize("hasRole('ADMIN')")
+@Tag(name = "Admin Users", description = "Управление пользователями (роль ADMIN)")
+@SecurityRequirement(name = "bearerAuth", scopes = "ADMIN")
 public class UserAdminController {
+
+    private static final Logger log = LoggerFactory.getLogger(UserAdminController.class);
 
     private final UserService userService;
 
@@ -29,28 +39,66 @@ public class UserAdminController {
     }
 
     @PostMapping
+    @Operation(summary = "Создать пользователя")
+    @ApiResponses({
+            @ApiResponse(responseCode = "201", description = "Пользователь создан",
+                    content = @Content(schema = @Schema(implementation = UserResponseDto.class))),
+            @ApiResponse(responseCode = "400", description = "Ошибка валидации",
+                    content = @Content(schema = @Schema(implementation = ErrorResponseDto.class)))
+    })
     public ResponseEntity<UserResponseDto> createUser(@Valid @RequestBody UserCreateRequestDto request) {
+        log.info("Admin creating user with username: {}", request.getUsername());
         UserResponseDto created = userService.createUser(request);
+        log.info("User created with id: {}", created.getId());
         return ResponseEntity.status(HttpStatus.CREATED).body(created);
     }
 
     @GetMapping("/{userId}")
+    @Operation(summary = "Получить пользователя по ID")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Пользователь найден",
+                    content = @Content(schema = @Schema(implementation = UserResponseDto.class))),
+            @ApiResponse(responseCode = "404", description = "Пользователь не найден",
+                    content = @Content(schema = @Schema(implementation = ErrorResponseDto.class)))
+    })
     public ResponseEntity<UserResponseDto> getUser(@PathVariable Long userId) {
+        log.info("Admin fetching user with id: {}", userId);
         UserResponseDto user = userService.getUserById(userId);
+        log.info("User found: {}", user.getUsername());
         return ResponseEntity.ok(user);
     }
 
     @GetMapping
+    @Operation(summary = "Получить список пользователей (с пагинацией)")
+    @Parameters({
+            @Parameter(name = "page", description = "Номер страницы", in = ParameterIn.QUERY,
+                    schema = @Schema(type = "integer", defaultValue = "0", minimum = "0")),
+            @Parameter(name = "size", description = "Размер страницы", in = ParameterIn.QUERY,
+                    schema = @Schema(type = "integer", defaultValue = "20", minimum = "1", maximum = "100"))
+    })
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Список пользователей",
+                    content = @Content(schema = @Schema(implementation = UserResponseDto.class)))
+    })
     public ResponseEntity<PageResponseDto<UserResponseDto>> getUsers(@RequestParam(defaultValue = "0") int page,
                                                                      @RequestParam(defaultValue = "20") int size) {
+        log.info("Admin fetching users, page: {}, size: {}", page, size);
         PageResponseDto<UserResponseDto> users = userService.getAllUsers(page, size);
+        log.info("Found {} users, total elements: {}", users.getContent().size(), users.getTotalElements());
         return ResponseEntity.ok(users);
     }
 
     @DeleteMapping("/{userId}")
+    @Operation(summary = "Удалить пользователя")
+    @ApiResponses({
+            @ApiResponse(responseCode = "204", description = "Пользователь удалён"),
+            @ApiResponse(responseCode = "404", description = "Пользователь не найден",
+                    content = @Content(schema = @Schema(implementation = ErrorResponseDto.class)))
+    })
     public ResponseEntity<Void> deleteUser(@PathVariable Long userId) {
+        log.info("Admin deleting user with id: {}", userId);
         userService.deleteUser(userId);
+        log.info("User {} deleted", userId);
         return ResponseEntity.noContent().build();
     }
 }
-
