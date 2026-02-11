@@ -1,0 +1,631 @@
+openapi: 3.0.3
+info:
+  title: Bank Cards Management API
+  version: 1.0.0
+  description: >
+    Backend API for managing bank cards, users and transfers.
+    Supports roles **ADMIN** and **USER**, JWT authentication, pagination and validation.
+
+servers:
+  - url: /api
+    description: Main API prefix
+
+tags:
+  - name: Auth
+    description: Аутентификация и получение JWT токена.
+  - name: Admin Cards
+    description: Управление картами (роль ADMIN).
+  - name: User Cards
+    description: Операции пользователя с собственными картами (роль USER).
+  - name: Admin Users
+    description: Управление пользователями (роль ADMIN).
+
+paths:
+  /auth/login:
+    post:
+      tags: [Auth]
+      summary: Вход и получение JWT токена
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AuthRequestDto'
+      responses:
+        '200':
+          description: Успешная аутентификация
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponseDto'
+        '401':
+          description: Неверный логин или пароль
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+
+  /admin/cards:
+    post:
+      tags: [Admin Cards]
+      summary: Создать банковскую карту
+      security:
+        - bearerAuth: [ADMIN]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CardCreateRequestDto'
+      responses:
+        '201':
+          description: Карта создана
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CardResponseDto'
+        '400':
+          description: Ошибка валидации
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+        '401':
+          description: Неавторизован
+        '403':
+          description: Нет прав
+    get:
+      tags: [Admin Cards]
+      summary: Поиск и пагинация по всем картам
+      security:
+        - bearerAuth: [ADMIN]
+      parameters:
+        - in: query
+          name: last4
+          schema:
+            type: string
+          description: Последние 4 цифры номера карты
+        - in: query
+          name: status
+          schema:
+            $ref: '#/components/schemas/CardStatus'
+        - in: query
+          name: ownerName
+          schema:
+            type: string
+        - in: query
+          name: blockRequested
+          schema:
+            type: boolean
+          description: Фильтр по запросу блокировки от пользователя
+        - in: query
+          name: page
+          schema:
+            type: integer
+            minimum: 0
+            default: 0
+        - in: query
+          name: size
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+      responses:
+        '200':
+          description: Список карт
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CardPageResponse'
+        '401':
+          description: Неавторизован
+        '403':
+          description: Нет прав
+
+  /admin/cards/{cardId}:
+    get:
+      tags: [Admin Cards]
+      summary: Получить карту по ID
+      security:
+        - bearerAuth: [ADMIN]
+      parameters:
+        - in: path
+          name: cardId
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: Карта найдена
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CardResponseDto'
+        '404':
+          description: Карта не найдена
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+    delete:
+      tags: [Admin Cards]
+      summary: Удалить карту
+      security:
+        - bearerAuth: [ADMIN]
+      parameters:
+        - in: path
+          name: cardId
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '204':
+          description: Карта удалена
+        '404':
+          description: Карта не найдена
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+
+  /admin/cards/{cardId}/status:
+    put:
+      tags: [Admin Cards]
+      summary: Изменить статус карты (активация/блокировка/истечение)
+      security:
+        - bearerAuth: [ADMIN]
+      parameters:
+        - in: path
+          name: cardId
+          required: true
+          schema:
+            type: integer
+            format: int64
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CardStatusUpdateRequestDto'
+      responses:
+        '200':
+          description: Статус обновлён
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CardResponseDto'
+        '400':
+          description: Некорректный статус
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+        '404':
+          description: Карта не найдена
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+
+  /cards:
+    get:
+      tags: [User Cards]
+      summary: Получить собственные карты пользователя
+      security:
+        - bearerAuth: [USER]
+      parameters:
+        - in: query
+          name: last4
+          schema:
+            type: string
+        - in: query
+          name: status
+          schema:
+            $ref: '#/components/schemas/CardStatus'
+        - in: query
+          name: blockRequested
+          schema:
+            type: boolean
+          description: Фильтр по собственному запросу блокировки
+        - in: query
+          name: page
+          schema:
+            type: integer
+            minimum: 0
+            default: 0
+        - in: query
+          name: size
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+      responses:
+        '200':
+          description: Список карт пользователя
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CardPageResponse'
+        '401':
+          description: Неавторизован
+
+  /cards/{cardId}:
+    get:
+      tags: [User Cards]
+      summary: Получить детальную информацию о своей карте
+      security:
+        - bearerAuth: [USER]
+      parameters:
+        - in: path
+          name: cardId
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: Карта найдена
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CardResponseDto'
+        '403':
+          description: Доступ запрещён (карта не принадлежит пользователю)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+        '404':
+          description: Карта не найдена
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+
+  /cards/{cardId}/block-request:
+    post:
+      tags: [User Cards]
+      summary: Запросить блокировку своей карты
+      description: >
+        Пользователь может запросить блокировку карты. Запрос фиксируется, дальнейшая блокировка выполняется администратором.
+      security:
+        - bearerAuth: [USER]
+      parameters:
+        - in: path
+          name: cardId
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '204':
+          description: Запрос на блокировку принят
+        '403':
+          description: Доступ запрещён (карта не принадлежит пользователю)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+        '404':
+          description: Карта не найдена
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+
+  /cards/transfer:
+    post:
+      tags: [User Cards]
+      summary: Перевод между собственными картами пользователя
+      security:
+        - bearerAuth: [USER]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TransferRequestDto'
+      responses:
+        '204':
+          description: Перевод выполнен
+        '400':
+          description: Некорректный запрос (недостаточно средств, одинаковые карты и т.д.)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+        '403':
+          description: Доступ запрещён (карты не принадлежат одному пользователю)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+        '404':
+          description: Одна из карт не найдена
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+
+  /admin/users:
+    post:
+      tags: [Admin Users]
+      summary: Создать пользователя
+      security:
+        - bearerAuth: [ADMIN]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserCreateRequestDto'
+      responses:
+        '201':
+          description: Пользователь создан
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserResponseDto'
+        '400':
+          description: Ошибка валидации
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+    get:
+      tags: [Admin Users]
+      summary: Получить список пользователей (с пагинацией)
+      security:
+        - bearerAuth: [ADMIN]
+      parameters:
+        - in: query
+          name: page
+          schema:
+            type: integer
+            minimum: 0
+            default: 0
+        - in: query
+          name: size
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+      responses:
+        '200':
+          description: Список пользователей
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserPageResponse'
+
+  /admin/users/{userId}:
+    get:
+      tags: [Admin Users]
+      summary: Получить пользователя по ID
+      security:
+        - bearerAuth: [ADMIN]
+      parameters:
+        - in: path
+          name: userId
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: Пользователь найден
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserResponseDto'
+        '404':
+          description: Пользователь не найден
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+    delete:
+      tags: [Admin Users]
+      summary: Удалить пользователя
+      security:
+        - bearerAuth: [ADMIN]
+      parameters:
+        - in: path
+          name: userId
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '204':
+          description: Пользователь удалён
+        '404':
+          description: Пользователь не найден
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    CardStatus:
+      type: string
+      enum: [ACTIVE, BLOCKED, EXPIRED]
+
+    UserRole:
+      type: string
+      enum: [ADMIN, USER]
+
+    AuthRequestDto:
+      type: object
+      required: [username, password]
+      properties:
+        username:
+          type: string
+        password:
+          type: string
+          format: password
+
+    AuthResponseDto:
+      type: object
+      properties:
+        accessToken:
+          type: string
+        tokenType:
+          type: string
+          example: Bearer
+
+    CardCreateRequestDto:
+      type: object
+      required: [cardNumber, ownerName, expiryDate, initialBalance, userId]
+      properties:
+        cardNumber:
+          type: string
+          description: Полный номер карты, будет зашифрован.
+        ownerName:
+          type: string
+        expiryDate:
+          type: string
+          format: date
+        initialBalance:
+          type: number
+          format: double
+        userId:
+          type: integer
+          format: int64
+
+    CardStatusUpdateRequestDto:
+      type: object
+      required: [status]
+      properties:
+        status:
+          $ref: '#/components/schemas/CardStatus'
+
+    CardResponseDto:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        maskedNumber:
+          type: string
+          example: "**** **** **** 1234"
+        ownerName:
+          type: string
+        expiryDate:
+          type: string
+          format: date
+        status:
+          $ref: '#/components/schemas/CardStatus'
+        balance:
+          type: number
+          format: double
+        blockRequested:
+          type: boolean
+          description: Флаг запроса блокировки от пользователя
+
+    CardPageResponse:
+      allOf:
+        - $ref: '#/components/schemas/PageMetadata'
+        - type: object
+          properties:
+            content:
+              type: array
+              items:
+                $ref: '#/components/schemas/CardResponseDto'
+
+    TransferRequestDto:
+      type: object
+      required: [fromCardId, toCardId, amount]
+      properties:
+        fromCardId:
+          type: integer
+          format: int64
+        toCardId:
+          type: integer
+          format: int64
+        amount:
+          type: number
+          format: double
+
+    UserCreateRequestDto:
+      type: object
+      required: [username, password, fullName, role]
+      properties:
+        username:
+          type: string
+        password:
+          type: string
+          format: password
+        fullName:
+          type: string
+        role:
+          $ref: '#/components/schemas/UserRole'
+
+    UserResponseDto:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        username:
+          type: string
+        fullName:
+          type: string
+        role:
+          $ref: '#/components/schemas/UserRole'
+
+    UserPageResponse:
+      allOf:
+        - $ref: '#/components/schemas/PageMetadata'
+        - type: object
+          properties:
+            content:
+              type: array
+              items:
+                $ref: '#/components/schemas/UserResponseDto'
+
+    PageMetadata:
+      type: object
+      properties:
+        page:
+          type: integer
+          example: 0
+        size:
+          type: integer
+          example: 20
+        totalElements:
+          type: integer
+          format: int64
+        totalPages:
+          type: integer
+
+    ErrorResponseDto:
+      type: object
+      properties:
+        timestamp:
+          type: string
+          format: date-time
+        status:
+          type: integer
+        error:
+          type: string
+        message:
+          type: string
+        path:
+          type: string
+        details:
+          type: array
+          items:
+            type: string

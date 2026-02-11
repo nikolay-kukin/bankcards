@@ -1,0 +1,42 @@
+server:
+  port: 8080
+
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/bank}
+    username: ${DB_USERNAME:bank}
+    password: ${DB_PASSWORD:bank}
+  jpa:
+    hibernate:
+      ddl-auto: none
+    properties:
+      hibernate:
+        format_sql: true
+    open-in-view: false
+  liquibase:
+    enabled: true
+    change-log: classpath:db/migration/db.changelog-master.yaml
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+
+app:
+  jwt:
+    # base64 для HS256; в проде хранить в секретах
+    secret-base64: ${JWT_SECRET_BASE64:ZGV2LXNlY3JldC1kZXYtc2VjcmV0LWRldi1zZWNyZXQtMTIzNDU2}
+    expiration-seconds: ${JWT_EXPIRATION_SECONDS:3600}
+  encryption:
+    # base64 AES key (16/24/32 bytes). Пример: 32 bytes = 256-bit.
+    aes-key-base64: ${CARD_AES_KEY_BASE64:MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=}
+  init:
+    enabled: ${APP_INIT_ENABLED:true}
+    admin:
+      username: ${APP_INIT_ADMIN_USERNAME:admin}
+      password: ${APP_INIT_ADMIN_PASSWORD:admin}
+      full-name: ${APP_INIT_ADMIN_FULL_NAME:Administrator}
+
+logging:
+  level:
+    org.springframework.security: INFO
+    org.hibernate.SQL: INFO

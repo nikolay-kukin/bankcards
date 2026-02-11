@@ -1,0 +1,126 @@
+### ================================
+### CONFIG
+### ================================
+@baseUrl = http://localhost:8080/api
+@adminLogin = admin
+@adminPassword = admin
+@userLogin = user1
+@userPassword = password
+
+### ================================
+### 1. ADMIN LOGIN
+### ================================
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "username": "{{adminLogin}}",
+  "password": "{{adminPassword}}"
+}
+
+> {% client.global.set("adminToken", response.body.accessToken); %}
+
+###
+
+### ================================
+### 2. CREATE USER
+### ================================
+POST {{baseUrl}}/admin/users
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "username": "{{userLogin}}",
+  "password": "{{userPassword}}",
+  "fullName": "Test User",
+  "role": "USER"
+}
+
+> {% client.global.set("userId", response.body.id); %}
+
+###
+
+### ================================
+### 3. CREATE CARD 1
+### ================================
+POST {{baseUrl}}/admin/cards
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "cardNumber": "4111111111111111",
+  "ownerName": "Test User",
+  "expiryDate": "2030-12-31",
+  "initialBalance": 10000,
+  "userId": {{userId}}
+}
+
+> {% client.global.set("card1", response.body.id); %}
+
+###
+
+### ================================
+### 4. CREATE CARD 2
+### ================================
+POST {{baseUrl}}/admin/cards
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "cardNumber": "4222222222222222",
+  "ownerName": "Test User",
+  "expiryDate": "2030-12-31",
+  "initialBalance": 5000,
+  "userId": {{userId}}
+}
+
+> {% client.global.set("card2", response.body.id); %}
+
+###
+
+### ================================
+### 5. USER LOGIN
+### ================================
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "username": "{{userLogin}}",
+  "password": "{{userPassword}}"
+}
+
+> {% client.global.set("userToken", response.body.accessToken); %}
+
+###
+
+### ================================
+### 6. USER → REQUEST BLOCK
+### ================================
+POST {{baseUrl}}/cards/{{card1}}/block-request
+Authorization: Bearer {{userToken}}
+
+###
+
+### ================================
+### 7. TRANSFER BETWEEN CARDS
+### ================================
+POST {{baseUrl}}/cards/transfer
+Authorization: Bearer {{userToken}}
+Content-Type: application/json
+
+{
+  "fromCardId": {{card1}},
+  "toCardId": {{card2}},
+  "amount": 1000
+}
+
+###
+
+### ================================
+### 8. VERIFY BALANCE CHANGE
+### ================================
+GET {{baseUrl}}/cards/{{card1}}
+Authorization: Bearer {{userToken}}
+
+GET {{baseUrl}}/cards/{{card2}}
+Authorization: Bearer {{userToken}}
