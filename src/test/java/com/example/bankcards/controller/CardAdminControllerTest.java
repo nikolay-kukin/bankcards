@@ -2,7 +2,7 @@ package com.example.bankcards.controller;
 
 import com.example.bankcards.dto.CardResponseDto;
 import com.example.bankcards.dto.PageResponseDto;
-import com.example.bankcards.service.CardService;
+import com.example.bankcards.service.usecase.CardService;
 import com.example.bankcards.service.TestSecurityConfig;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;

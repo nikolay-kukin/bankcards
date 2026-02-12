@@ -4,7 +4,7 @@ import com.example.bankcards.dto.ErrorResponseDto;
 import com.example.bankcards.dto.PageResponseDto;
 import com.example.bankcards.dto.UserCreateRequestDto;
 import com.example.bankcards.dto.UserResponseDto;
-import com.example.bankcards.service.UserService;
+import com.example.bankcards.service.usecase.UserService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.Parameters;

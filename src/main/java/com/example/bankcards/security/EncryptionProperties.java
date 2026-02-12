@@ -1,7 +1,11 @@
 package com.example.bankcards.security;
 
+import lombok.Getter;
+import lombok.Setter;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
+@Setter
+@Getter
 @ConfigurationProperties(prefix = "app.encryption")
 public class EncryptionProperties {
 
@@ -10,12 +14,5 @@ public class EncryptionProperties {
      */
     private String aesKeyBase64;
 
-    public String getAesKeyBase64() {
-        return aesKeyBase64;
-    }
-
-    public void setAesKeyBase64(String aesKeyBase64) {
-        this.aesKeyBase64 = aesKeyBase64;
-    }
 }
 

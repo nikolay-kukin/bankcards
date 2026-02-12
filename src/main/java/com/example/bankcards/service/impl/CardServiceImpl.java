@@ -1,4 +1,4 @@
-package com.example.bankcards.service;
+package com.example.bankcards.service.impl;
 
 import com.example.bankcards.dto.CardCreateRequestDto;
 import com.example.bankcards.dto.CardResponseDto;
@@ -13,6 +13,7 @@ import com.example.bankcards.exception.ForbiddenOperationException;
 import com.example.bankcards.exception.NotFoundException;
 import com.example.bankcards.repository.CardRepository;
 import com.example.bankcards.repository.UserRepository;
+import com.example.bankcards.service.usecase.CardService;
 import com.example.bankcards.util.CardNumberUtil;
 import com.example.bankcards.util.CryptoUtil;
 import com.example.bankcards.util.SecurityUtil;

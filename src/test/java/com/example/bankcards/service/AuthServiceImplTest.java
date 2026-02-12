@@ -5,6 +5,7 @@ import com.example.bankcards.entity.UserEntity;
 import com.example.bankcards.entity.UserRole;
 import com.example.bankcards.repository.UserRepository;
 import com.example.bankcards.security.JwtTokenProvider;
+import com.example.bankcards.service.impl.AuthServiceImpl;
 import org.junit.jupiter.api.Test;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;

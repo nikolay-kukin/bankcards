@@ -2,9 +2,13 @@ package com.example.bankcards.dto;
 
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
+import lombok.Getter;
+import lombok.Setter;
 
 import java.math.BigDecimal;
 
+@Setter
+@Getter
 public class TransferRequestDto {
 
     @NotNull
@@ -16,29 +20,5 @@ public class TransferRequestDto {
     @NotNull
     @Positive
     private BigDecimal amount;
-
-    public Long getFromCardId() {
-        return fromCardId;
-    }
-
-    public void setFromCardId(Long fromCardId) {
-        this.fromCardId = fromCardId;
-    }
-
-    public Long getToCardId() {
-        return toCardId;
-    }
-
-    public void setToCardId(Long toCardId) {
-        this.toCardId = toCardId;
-    }
-
-    public BigDecimal getAmount() {
-        return amount;
-    }
-
-    public void setAmount(BigDecimal amount) {
-        this.amount = amount;
-    }
 }
 

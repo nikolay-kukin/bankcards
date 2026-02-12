@@ -4,6 +4,7 @@ import com.example.bankcards.dto.UserCreateRequestDto;
 import com.example.bankcards.dto.UserRole;
 import com.example.bankcards.entity.UserEntity;
 import com.example.bankcards.repository.UserRepository;
+import com.example.bankcards.service.impl.UserServiceImpl;
 import org.junit.jupiter.api.Test;
 import org.springframework.security.crypto.password.PasswordEncoder;
 

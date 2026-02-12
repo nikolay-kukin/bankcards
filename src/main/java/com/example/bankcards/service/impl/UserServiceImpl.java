@@ -1,4 +1,4 @@
-package com.example.bankcards.service;
+package com.example.bankcards.service.impl;
 
 import com.example.bankcards.dto.PageResponseDto;
 import com.example.bankcards.dto.UserCreateRequestDto;
@@ -7,6 +7,7 @@ import com.example.bankcards.entity.UserEntity;
 import com.example.bankcards.entity.UserRole;
 import com.example.bankcards.exception.NotFoundException;
 import com.example.bankcards.repository.UserRepository;
+import com.example.bankcards.service.usecase.UserService;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;

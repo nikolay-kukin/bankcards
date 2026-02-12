@@ -48,21 +48,5 @@ public class CryptoUtil {
             throw new IllegalStateException("encryption failed", e);
         }
     }
-
-    public String decryptFromBase64(String base64) {
-        try {
-            byte[] combined = Base64.getDecoder().decode(base64);
-            byte[] iv = new byte[IV_LENGTH_BYTES];
-            byte[] ciphertext = new byte[combined.length - IV_LENGTH_BYTES];
-            System.arraycopy(combined, 0, iv, 0, iv.length);
-            System.arraycopy(combined, iv.length, ciphertext, 0, ciphertext.length);
-            Cipher cipher = Cipher.getInstance(TRANSFORMATION);
-            cipher.init(Cipher.DECRYPT_MODE, key, new GCMParameterSpec(TAG_LENGTH_BITS, iv));
-            byte[] plain = cipher.doFinal(ciphertext);
-            return new String(plain, StandardCharsets.UTF_8);
-        } catch (Exception e) {
-            throw new IllegalStateException("decryption failed", e);
-        }
-    }
 }
 

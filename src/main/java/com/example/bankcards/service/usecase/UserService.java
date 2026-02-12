@@ -1,4 +1,4 @@
-package com.example.bankcards.service;
+package com.example.bankcards.service.usecase;
 
 import com.example.bankcards.dto.PageResponseDto;
 import com.example.bankcards.dto.UserCreateRequestDto;
