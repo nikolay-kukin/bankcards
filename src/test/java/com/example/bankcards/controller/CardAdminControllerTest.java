@@ -7,9 +7,9 @@ import com.example.bankcards.service.TestSecurityConfig;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.context.annotation.Import;
 import org.springframework.security.test.context.support.WithMockUser;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.util.List;
@@ -27,7 +27,7 @@ class CardAdminControllerTest {
     @Autowired
     MockMvc mockMvc;
 
-    @MockBean
+    @MockitoBean
     CardService cardService;
 
     @Test
@@ -46,6 +46,7 @@ class CardAdminControllerTest {
     @Test
     @WithMockUser(roles = "ADMIN")
     void list_returns200_whenAdmin() throws Exception {
+
         PageResponseDto<CardResponseDto> page = new PageResponseDto<>();
         page.setContent(List.of());
         page.setPage(0);
@@ -53,10 +54,10 @@ class CardAdminControllerTest {
         page.setTotalElements(0);
         page.setTotalPages(0);
 
-        when(cardService.searchCardsForAdmin(any(), eq(0), eq(20))).thenReturn(page);
+        when(cardService.searchCardsForAdmin(any(), eq(0), eq(20)))
+                .thenReturn(page);
 
         mockMvc.perform(get("/api/admin/cards"))
                 .andExpect(status().isOk());
     }
 }
-

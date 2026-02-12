@@ -5,9 +5,9 @@ import com.example.bankcards.service.TestSecurityConfig;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.context.annotation.Import;
 import org.springframework.security.test.context.support.WithMockUser;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import static org.mockito.Mockito.verify;
@@ -21,7 +21,7 @@ class CardUserControllerTest {
     @Autowired
     MockMvc mockMvc;
 
-    @MockBean
+    @MockitoBean
     CardService cardService;
 
     @Test
@@ -33,6 +33,7 @@ class CardUserControllerTest {
     @Test
     @WithMockUser(roles = "USER")
     void requestBlock_returns204_whenUser() throws Exception {
+
         mockMvc.perform(post("/api/cards/10/block-request"))
                 .andExpect(status().isNoContent());
 
@@ -46,4 +47,3 @@ class CardUserControllerTest {
                 .andExpect(status().isForbidden());
     }
 }
-
