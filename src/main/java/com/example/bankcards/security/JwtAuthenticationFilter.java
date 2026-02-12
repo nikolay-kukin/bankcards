@@ -18,16 +18,27 @@ import org.springframework.web.filter.OncePerRequestFilter;
 import java.io.IOException;
 import java.util.List;
 
+/**
+ * Фильтр для проверки JWT-токена в каждом запросе.
+ * Выполняет аутентификацию пользователя по JWT и устанавливает контекст безопасности.
+ */
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private static final Logger log = LoggerFactory.getLogger(JwtAuthenticationFilter.class);
     private final JwtTokenProvider tokenProvider;
     private final AntPathMatcher pathMatcher = new AntPathMatcher();
 
+    /**
+     * Конструктор фильтра.
+     * @param tokenProvider провайдер JWT-токенов
+     */
     public JwtAuthenticationFilter(JwtTokenProvider tokenProvider) {
         this.tokenProvider = tokenProvider;
     }
 
+    /**
+     * Основная логика фильтрации и аутентификации по JWT.
+     */
     @Override
     protected void doFilterInternal(HttpServletRequest request,
                                     HttpServletResponse response,
@@ -80,6 +91,9 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         filterChain.doFilter(request, response);
     }
 
+    /**
+     * Проверяет, является ли путь публичным.
+     */
     private boolean isPublicPath(String uri) {
         return SecurityConstants.PUBLIC_PATHS.stream()
                 .anyMatch(pattern -> pathMatcher.match(pattern, uri));

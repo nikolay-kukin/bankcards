@@ -23,6 +23,10 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
+/**
+ * REST-контроллер для управления пользователями (роль ADMIN).
+ * Позволяет создавать, просматривать, удалять пользователей и получать список с пагинацией.
+ */
 @RestController
 @RequestMapping("/api/admin/users")
 @PreAuthorize("hasRole('ADMIN')")
@@ -30,6 +34,9 @@ import org.springframework.web.bind.annotation.*;
 @SecurityRequirement(name = "bearerAuth", scopes = "ADMIN")
 public class UserAdminController {
 
+    /**
+     * Логгер для отслеживания действий администратора с пользователями.
+     */
     private static final Logger log = LoggerFactory.getLogger(UserAdminController.class);
 
     private final UserService userService;
@@ -38,6 +45,12 @@ public class UserAdminController {
         this.userService = userService;
     }
 
+    /**
+     * Создать нового пользователя.
+     *
+     * @param request данные нового пользователя
+     * @return созданный пользователь
+     */
     @PostMapping
     @Operation(summary = "Создать пользователя")
     @ApiResponses({
@@ -53,6 +66,12 @@ public class UserAdminController {
         return ResponseEntity.status(HttpStatus.CREATED).body(created);
     }
 
+    /**
+     * Получить пользователя по ID.
+     *
+     * @param userId идентификатор пользователя
+     * @return найденный пользователь
+     */
     @GetMapping("/{userId}")
     @Operation(summary = "Получить пользователя по ID")
     @ApiResponses({
@@ -68,6 +87,13 @@ public class UserAdminController {
         return ResponseEntity.ok(user);
     }
 
+    /**
+     * Получить список пользователей с пагинацией.
+     *
+     * @param page номер страницы
+     * @param size размер страницы
+     * @return страница пользователей
+     */
     @GetMapping
     @Operation(summary = "Получить список пользователей (с пагинацией)")
     @Parameters({
@@ -88,6 +114,12 @@ public class UserAdminController {
         return ResponseEntity.ok(users);
     }
 
+    /**
+     * Удалить пользователя по ID.
+     *
+     * @param userId идентификатор пользователя
+     * @return пустой ответ
+     */
     @DeleteMapping("/{userId}")
     @Operation(summary = "Удалить пользователя")
     @ApiResponses({

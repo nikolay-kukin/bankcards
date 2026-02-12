@@ -3,6 +3,9 @@ package com.example.bankcards.config;
 import java.util.Arrays;
 import java.util.List;
 
+/**
+ * Константы для настройки публичных путей безопасности.
+ */
 public final class SecurityConstants {
 
     public static final List<String> PUBLIC_PATHS = Arrays.asList(

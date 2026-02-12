@@ -19,6 +19,9 @@ import java.io.IOException;
 import java.time.OffsetDateTime;
 import java.util.List;
 
+/**
+ * Глобальный обработчик ошибок безопасности (401/403).
+ */
 @Component
 public class SecurityExceptionHandler implements AuthenticationEntryPoint, AccessDeniedHandler {
 
@@ -30,6 +33,9 @@ public class SecurityExceptionHandler implements AuthenticationEntryPoint, Acces
         this.objectMapper = objectMapper;
     }
 
+    /**
+     * Обработка ошибок аутентификации (401).
+     */
     @Override
     public void commence(HttpServletRequest request,
                          HttpServletResponse response,
@@ -64,6 +70,9 @@ public class SecurityExceptionHandler implements AuthenticationEntryPoint, Acces
                 authException.getMessage() != null ? authException.getMessage() : "Authentication required");
     }
 
+    /**
+     * Обработка ошибок доступа (403).
+     */
     @Override
     public void handle(HttpServletRequest request,
                        HttpServletResponse response,

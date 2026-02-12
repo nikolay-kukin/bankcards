@@ -20,6 +20,10 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
+/**
+ * REST-контроллер для операций пользователя с собственными банковскими картами.
+ * Доступен только для пользователей с ролью USER.
+ */
 @RestController
 @RequestMapping("/api/cards")
 @PreAuthorize("hasRole('USER')")
@@ -27,6 +31,9 @@ import org.springframework.web.bind.annotation.*;
 @SecurityRequirement(name = "bearerAuth", scopes = "USER")
 public class CardUserController {
 
+    /**
+     * Логгер для отслеживания действий пользователя с картами.
+     */
     private static final Logger log = LoggerFactory.getLogger(CardUserController.class);
 
     private final CardService cardService;
@@ -35,6 +42,9 @@ public class CardUserController {
         this.cardService = cardService;
     }
 
+    /**
+     * Получить список собственных карт пользователя с фильтрацией и пагинацией.
+     */
     @GetMapping
     @Operation(summary = "Получить собственные карты пользователя")
     @Parameters({
@@ -59,6 +69,9 @@ public class CardUserController {
         return ResponseEntity.ok(result);
     }
 
+    /**
+     * Получить детальную информацию о своей карте по ID.
+     */
     @GetMapping("/{cardId}")
     @Operation(summary = "Получить детальную информацию о своей карте")
     @ApiResponses({
@@ -76,6 +89,9 @@ public class CardUserController {
         return ResponseEntity.ok(card);
     }
 
+    /**
+     * Перевод между собственными картами пользователя.
+     */
     @PostMapping("/transfer")
     @Operation(summary = "Перевод между собственными картами пользователя")
     @ApiResponses({
@@ -95,6 +111,9 @@ public class CardUserController {
         return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
     }
 
+    /**
+     * Запросить блокировку своей карты.
+     */
     @PostMapping("/{cardId}/block-request")
     @Operation(summary = "Запросить блокировку своей карты")
     @ApiResponses({

@@ -7,15 +7,25 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.web.SecurityFilterChain;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
+/**
+ * Тестовая конфигурация безопасности для unit/integration тестов.
+ */
 @Configuration
 @EnableWebSecurity
 @EnableMethodSecurity
 public class TestSecurityConfig {
 
+    private static final Logger log = LoggerFactory.getLogger(TestSecurityConfig.class);
+
+    /**
+     * SecurityFilterChain для тестовой среды.
+     */
     @Bean
     SecurityFilterChain testChain(HttpSecurity http) throws Exception {
-
+        log.debug("Настройка тестовой SecurityFilterChain");
         http.csrf(AbstractHttpConfigurer::disable);
 
         http.anonymous(AbstractHttpConfigurer::disable);
@@ -33,6 +43,7 @@ public class TestSecurityConfig {
                         res.sendError(403))
         );
 
+        log.debug("Тестовая SecurityFilterChain настроена");
         return http.build();
     }
 }

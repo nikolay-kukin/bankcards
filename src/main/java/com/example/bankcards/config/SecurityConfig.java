@@ -19,34 +19,46 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import com.example.bankcards.exception.SecurityExceptionHandler;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
+/**
+ * Конфигурация безопасности приложения: JWT, фильтры, политики доступа.
+ */
 @Configuration
 @EnableMethodSecurity
 @EnableConfigurationProperties({JwtProperties.class, EncryptionProperties.class})
 public class SecurityConfig {
 
+    private static final Logger log = LoggerFactory.getLogger(SecurityConfig.class);
+
     @Bean
     public PasswordEncoder passwordEncoder() {
+        log.debug("Создание PasswordEncoder (BCrypt)");
         return new BCryptPasswordEncoder();
     }
 
     @Bean
     public AuthenticationManager authenticationManager(AuthenticationConfiguration config) throws Exception {
+        log.debug("Создание AuthenticationManager");
         return config.getAuthenticationManager();
     }
 
     @Bean
     public JwtTokenProvider jwtTokenProvider(JwtProperties properties) {
+        log.debug("Создание JwtTokenProvider");
         return new JwtTokenProvider(properties);
     }
 
     @Bean
     public JwtAuthenticationFilter jwtAuthenticationFilter(JwtTokenProvider provider) {
+        log.debug("Создание JwtAuthenticationFilter");
         return new JwtAuthenticationFilter(provider);
     }
 
     @Bean
     public CryptoUtil cryptoUtil(EncryptionProperties properties) {
+        log.debug("Создание CryptoUtil");
         return new CryptoUtil(properties.getAesKeyBase64());
     }
 
@@ -54,7 +66,7 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(HttpSecurity http,
                                                    JwtAuthenticationFilter jwtFilter,
                                                    SecurityExceptionHandler securityExceptionHandler) throws Exception {
-
+        log.info("Настройка SecurityFilterChain");
         http.csrf(AbstractHttpConfigurer::disable);
 
         http.sessionManagement(sm ->
@@ -91,10 +103,10 @@ public class SecurityConfig {
         );
 
         // Фильтр должен пропускать публичные эндпоинты
-        // Сама логика пропуска реализована внутри JwtAuthenticationFilter
-        // через проверку isPublicPath()
+        // Сама логика пропуска реализована внутри JwtAuthenticationFilter через проверку isPublicPath()
         http.addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);
 
+        log.info("SecurityFilterChain настроен");
         return http.build();
     }
 }

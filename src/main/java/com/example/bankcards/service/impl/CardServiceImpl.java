@@ -30,8 +30,16 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+/**
+ * Реализация бизнес-логики для управления банковскими картами.
+ */
 @Service
 public class CardServiceImpl implements CardService {
+
+    private static final Logger log = LoggerFactory.getLogger(CardServiceImpl.class);
 
     private final CardRepository cardRepository;
     private final UserRepository userRepository;
@@ -43,9 +51,13 @@ public class CardServiceImpl implements CardService {
         this.cryptoUtil = cryptoUtil;
     }
 
+    /**
+     * Создать новую карту.
+     */
     @Override
     @Transactional
     public CardResponseDto createCard(CardCreateRequestDto request) {
+        log.info("Создание карты для пользователя: {}", request.getUserId());
         CardNumberUtil.validateBasic(request.getCardNumber());
         UserEntity user = userRepository.findById(request.getUserId())
                 .orElseThrow(() -> new NotFoundException("User not found"));
@@ -69,21 +81,30 @@ public class CardServiceImpl implements CardService {
         }
 
         CardEntity saved = cardRepository.save(card);
+        log.info("Карта создана с id: {}", saved.getId());
         return toDto(saved);
     }
 
+    /**
+     * Получить карту по ID (для администратора).
+     */
     @Override
     @Transactional(readOnly = true)
     public CardResponseDto getCardByIdForAdmin(Long cardId) {
+        log.info("Администратор запрашивает карту по id: {}", cardId);
         CardEntity card = cardRepository.findById(cardId)
                 .orElseThrow(() -> new NotFoundException("Card not found"));
         refreshExpiredStatusIfNeeded(card);
         return toDto(card);
     }
 
+    /**
+     * Получить карту по ID (для текущего пользователя).
+     */
     @Override
     @Transactional(readOnly = true)
     public CardResponseDto getCardByIdForCurrentUser(Long cardId) {
+        log.info("Пользователь запрашивает свою карту по id: {}", cardId);
         CardEntity card = cardRepository.findById(cardId)
                 .orElseThrow(() -> new NotFoundException("Card not found"));
         String username = SecurityUtil.currentUsername();
@@ -94,26 +115,38 @@ public class CardServiceImpl implements CardService {
         return toDto(card);
     }
 
+    /**
+     * Поиск карт для администратора.
+     */
     @Override
     @Transactional(readOnly = true)
     public PageResponseDto<CardResponseDto> searchCardsForAdmin(CardSearchRequestDto search, int page, int size) {
+        log.info("Администратор ищет карты, страница: {}, размер: {}", page, size);
         Page<CardEntity> p = cardRepository.findAll(buildSpec(search, null),
                 PageRequest.of(page, size, Sort.by("id").descending()));
         return toPageDto(p);
     }
 
+    /**
+     * Поиск карт для текущего пользователя.
+     */
     @Override
     @Transactional(readOnly = true)
     public PageResponseDto<CardResponseDto> searchCardsForCurrentUser(CardSearchRequestDto search, int page, int size) {
+        log.info("Пользователь ищет свои карты, страница: {}, размер: {}", page, size);
         String username = SecurityUtil.currentUsername();
         Page<CardEntity> p = cardRepository.findAll(buildSpec(search, username),
                 PageRequest.of(page, size, Sort.by("id").descending()));
         return toPageDto(p);
     }
 
+    /**
+     * Изменить статус карты.
+     */
     @Override
     @Transactional
     public CardResponseDto updateStatus(Long cardId, CardStatusUpdateRequestDto request) {
+        log.info("Изменение статуса карты {} на {}", cardId, request.getStatus());
         CardEntity card = cardRepository.findById(cardId)
                 .orElseThrow(() -> new NotFoundException("Card not found"));
         card.setStatus(CardStatus.valueOf(request.getStatus().name()));
@@ -123,18 +156,26 @@ public class CardServiceImpl implements CardService {
         return toDto(card);
     }
 
+    /**
+     * Удалить карту по ID.
+     */
     @Override
     @Transactional
     public void deleteCard(Long cardId) {
+        log.info("Удаление карты с id: {}", cardId);
         if (!cardRepository.existsById(cardId)) {
             throw new NotFoundException("Card not found");
         }
         cardRepository.deleteById(cardId);
     }
 
+    /**
+     * Перевод между собственными картами пользователя.
+     */
     @Override
     @Transactional
     public void transferBetweenOwnCards(TransferRequestDto request) {
+        log.info("Перевод между своими картами: {} -> {}, сумма: {}", request.getFromCardId(), request.getToCardId(), request.getAmount());
         if (request.getFromCardId().equals(request.getToCardId())) {
             throw new IllegalStateException("Cannot transfer to the same card");
         }
@@ -168,11 +209,16 @@ public class CardServiceImpl implements CardService {
 
         from.setBalance(from.getBalance().subtract(request.getAmount()));
         to.setBalance(to.getBalance().add(request.getAmount()));
+        log.info("Перевод завершён: {} -> {}", request.getFromCardId(), request.getToCardId());
     }
 
+    /**
+     * Запросить блокировку своей карты.
+     */
     @Override
     @Transactional
     public void requestBlockForCurrentUser(Long cardId) {
+        log.info("Пользователь запрашивает блокировку карты {}", cardId);
         CardEntity card = cardRepository.findById(cardId)
                 .orElseThrow(() -> new NotFoundException("Card not found"));
         String username = SecurityUtil.currentUsername();
@@ -180,6 +226,7 @@ public class CardServiceImpl implements CardService {
             throw new ForbiddenOperationException("Card does not belong to current user");
         }
         card.setBlockRequested(true);
+        log.info("Блокировка карты {} запрошена", cardId);
     }
 
     private void refreshExpiredStatusIfNeeded(CardEntity card) {

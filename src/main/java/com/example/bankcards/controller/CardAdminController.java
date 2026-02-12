@@ -20,6 +20,9 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
+/**
+ * REST-контроллер для управления банковскими картами (роль ADMIN).
+ */
 @RestController
 @RequestMapping("/api/admin/cards")
 @PreAuthorize("hasRole('ADMIN')")
@@ -27,6 +30,9 @@ import org.springframework.web.bind.annotation.*;
 @SecurityRequirement(name = "bearerAuth", scopes = "ADMIN")
 public class CardAdminController {
 
+    /**
+     * Логгер для отслеживания действий администратора с картами.
+     */
     private static final Logger log = LoggerFactory.getLogger(CardAdminController.class);
 
     private final CardService cardService;
@@ -35,6 +41,9 @@ public class CardAdminController {
         this.cardService = cardService;
     }
 
+    /**
+     * Создать новую банковскую карту.
+     */
     @PostMapping
     @Operation(summary = "Создать банковскую карту")
     @ApiResponses({
@@ -52,6 +61,9 @@ public class CardAdminController {
         return ResponseEntity.status(HttpStatus.CREATED).body(created);
     }
 
+    /**
+     * Получить карту по ID.
+     */
     @GetMapping("/{cardId}")
     @Operation(summary = "Получить карту по ID")
     @ApiResponses({
@@ -67,6 +79,9 @@ public class CardAdminController {
         return ResponseEntity.ok(card);
     }
 
+    /**
+     * Поиск и пагинация по всем картам.
+     */
     @GetMapping
     @Operation(summary = "Поиск и пагинация по всем картам")
     @Parameters({
@@ -94,6 +109,9 @@ public class CardAdminController {
         return ResponseEntity.ok(result);
     }
 
+    /**
+     * Изменить статус карты.
+     */
     @PutMapping("/{cardId}/status")
     @Operation(summary = "Изменить статус карты (активация/блокировка/истечение)")
     @ApiResponses({
@@ -112,6 +130,9 @@ public class CardAdminController {
         return ResponseEntity.ok(updated);
     }
 
+    /**
+     * Удалить карту по ID.
+     */
     @DeleteMapping("/{cardId}")
     @Operation(summary = "Удалить карту")
     @ApiResponses({

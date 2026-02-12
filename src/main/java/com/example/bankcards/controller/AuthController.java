@@ -20,6 +20,9 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+/**
+ * Контроллер для аутентификации пользователей и получения JWT токена.
+ */
 @RestController
 @RequestMapping("/api/auth")
 @Tag(name = "Auth", description = "Аутентификация и получение JWT токена")
@@ -33,6 +36,9 @@ public class AuthController {
         this.authService = authService;
     }
 
+    /**
+     * Вход пользователя и получение JWT токена.
+     */
     @PostMapping("/login")
     @Operation(summary = "Вход и получение JWT токена")
     @ApiResponses({

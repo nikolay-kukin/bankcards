@@ -4,6 +4,9 @@ import lombok.Getter;
 import lombok.Setter;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
+/**
+ * Свойства для настройки шифрования данных (AES).
+ */
 @Setter
 @Getter
 @ConfigurationProperties(prefix = "app.encryption")
