@@ -45,8 +45,8 @@ src/main/java/com/example/bankcards/
 └── util/                # Утилиты (CardNumberUtil, шифрование)
 
 src/main/resources/
-├── application.yml      # Конфигурация приложения
-└── db/migration/        # Liquibase миграции
+├── application.properties  # Конфигурация приложения
+└── db/migration/           # Liquibase миграции
 ```
 
 ## Быстрый старт
