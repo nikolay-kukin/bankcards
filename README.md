@@ -56,7 +56,7 @@ src/main/resources/
 #### Сценарий 1: Full Docker (демонстрация)
 
 ```bash
-docker-compose up -d --build
+docker-compose up --build
 ```
 
 Это развернёт приложение и БД в контейнерах. Приложение доступно по адресу: `http://localhost:8080`
