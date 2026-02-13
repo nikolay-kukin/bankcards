@@ -2,6 +2,16 @@ databaseChangeLog:
   - changeSet:
       id: 001-create-users-and-cards
       author: lectorem
+      preConditions:
+        - onFail: MARK_RAN
+        - dbms:
+            type: postgresql
+        - not:
+            tableExists:
+              tableName: users
+        - not:
+            tableExists:
+              tableName: cards
       changes:
         - createTable:
             tableName: users
@@ -33,7 +43,6 @@ databaseChangeLog:
                   type: VARCHAR(20)
                   constraints:
                     nullable: false
-
         - createTable:
             tableName: cards
             columns:
@@ -84,7 +93,6 @@ databaseChangeLog:
                   defaultValueBoolean: false
                   constraints:
                     nullable: false
-
         - addForeignKeyConstraint:
             baseTableName: cards
             baseColumnNames: user_id
@@ -92,7 +100,6 @@ databaseChangeLog:
             referencedColumnNames: id
             constraintName: fk_cards_users
             onDelete: CASCADE
-
         - createIndex:
             tableName: cards
             indexName: idx_cards_user_id
@@ -111,4 +118,3 @@ databaseChangeLog:
             columns:
               - column:
                   name: status
-
