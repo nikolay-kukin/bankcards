@@ -1,7 +1,7 @@
 databaseChangeLog:
   - changeSet:
       id: 001-create-users-and-cards
-      author: lectorem
+      author: nikolay-kukin
       preConditions:
         - onFail: MARK_RAN
         - dbms:

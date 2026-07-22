@@ -122,5 +122,7 @@ Content-Type: application/json
 GET {{baseUrl}}/cards/{{card1}}
 Authorization: Bearer {{userToken}}
 
+###
+
 GET {{baseUrl}}/cards/{{card2}}
 Authorization: Bearer {{userToken}}

@@ -30,6 +30,7 @@ Thumbs.db
 
 # === Environment / secrets ===
 .env
+!.env.example
 *.local
 application-local.yml
 application-dev.yml
